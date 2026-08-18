@@ -53,12 +53,20 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name "SM AutoLab Updater" updater.py
 
+      - name: Point release tag to this build
+        shell: pwsh
+        run: |
+          $tag = "v${{ steps.version.outputs.version }}"
+          git tag --force $tag "${{ github.sha }}"
+          git push --force origin $tag
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
+          overwrite_files: true
           files: |
             dist/SM AutoLab v${{ steps.version.outputs.version }}.exe
             dist/SM AutoLab Updater.exe

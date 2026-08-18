@@ -1,12 +1,31 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import updater
 
 
 class UpdaterTests(unittest.TestCase):
+    def test_updater_filename_from_github_release_is_recognized(self):
+        with TemporaryDirectory() as temporary_directory:
+            app_dir = Path(temporary_directory)
+            github_name = app_dir / "SM.AutoLab.Updater.exe"
+            github_name.touch()
+
+            found = next(
+                (
+                    app_dir / name
+                    for name in updater.UPDATER_FILENAMES
+                    if (app_dir / name).exists()
+                ),
+                None,
+            )
+
+        self.assertEqual(found, github_name)
+
     def test_find_update_selects_executable_matching_release_version(self):
         release = {
             "tag_name": "v2.69",

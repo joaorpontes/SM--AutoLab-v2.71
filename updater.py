@@ -13,9 +13,10 @@ import time
 import urllib.request
 from pathlib import Path
 
-REPO = "gustaam/SM-AutoLab---Upgrades"
+REPO = "joaorpontes/SM--AutoLab-v2.71"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 USER_AGENT = "SM-AutoLab-Updater"
+UPDATER_FILENAMES = ("SM AutoLab Updater.exe", "SM.AutoLab.Updater.exe")
 
 
 def _version_tuple(value: str) -> tuple[int, ...]:
@@ -142,8 +143,11 @@ def download_file(url: str, destination: Path, expected_sha256: str = "") -> Non
 def launch_updater(update: dict) -> tuple[bool, str]:
     target = Path(sys.executable).resolve()
     app_dir = target.parent
-    updater_exe = app_dir / "SM AutoLab Updater.exe"
-    if not updater_exe.exists():
+    updater_exe = next(
+        (app_dir / name for name in UPDATER_FILENAMES if (app_dir / name).exists()),
+        None,
+    )
+    if updater_exe is None:
         return False, "O componente SM AutoLab Updater não foi encontrado."
     if not update.get("download_url"):
         return False, update.get("error") or "A release encontrada não possui um executável correspondente à versão."
